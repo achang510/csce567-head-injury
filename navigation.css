@@ -27,7 +27,7 @@ header nav a[aria-current]{text-decoration:underline;text-underline-offset:.32em
 
 @media(min-width:761px){
   #stage{margin-top:0}
-  #steps article{justify-content:flex-start;padding-block-start:clamp(32px,7vh,72px)}
+  #steps article{justify-content:flex-start;padding-block-start:var(--figure-inset)}
 }
 
 #dotKey{white-space:pre-line}
@@ -40,9 +40,10 @@ figure .night,body.dark figure .day{display:none}
 body.dark figure a.art.night{display:block}
 body.dark figure figcaption a.night{display:inline}
 @media(min-width:761px){
-  #story{--figure-inset:clamp(32px,7vh,72px)}
+  #story{--figure-inset:clamp(16px,4.8vh,52px)}
   #stage{top:calc(var(--mast-height,110px) + var(--figure-inset) + 22px);margin-top:calc(var(--figure-inset) + 12px)}
-  #steps article:last-child{min-height:max(65vh,calc(var(--chart-height,0px) + var(--figure-inset) + 48px))}
+  /* Keep the last slide independent of whichever chart is currently pinned. */
+  #steps article:last-child{min-height:calc(100vh - var(--mast-height,110px));min-height:calc(100dvh - var(--mast-height,110px))}
 }
 
 /* Reserve space for the pinned navigation, caption links and table control. */
@@ -53,10 +54,7 @@ body.dark figure figcaption a.night{display:inline}
     max-height:calc(100dvh - var(--mast-height,110px) - var(--figure-inset) - 116px);
   }
 }
-@media(min-width:761px) and (max-height:800px){
-  #story{--figure-inset:12px}
-  #steps article{padding-block-start:var(--figure-inset)}
-}
+
 .table-trigger{padding:.22em 0;background:transparent;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
 .data-sources{max-width:80ch;margin:1.25rem 0}
 .data-sources dt{font-weight:700}
@@ -84,3 +82,19 @@ html:has(#figureTable[open]){overflow:hidden}
 #priorities li+li{margin-top:.65rem}
 #priorities p+h3{margin-top:1.3rem}
 @media(min-width:761px){.splash .coverCopy h1{font-size:clamp(44px,4.6vw,74px);margin-block:20px}.splash .coverCopy .summary-heading~p{font-size:clamp(17px,1.3vw,20px);line-height:1.45}}
+
+#atlas{align-content:start;align-items:center;padding-block-start:clamp(34px,10vh,118px)}
+#atlas .folio{margin-top:0}
+#explore,#methods{padding-block-start:clamp(28px,4.6vh,52px)}
+#explore>.kicker,.methods-column>.eyebrow{margin-top:0}
+@media(max-width:760px){
+  #steps article{padding-block-start:24px}
+  #steps .kicker{margin-top:0}
+  #atlas{padding-block-start:clamp(28px,5vh,46px);align-items:start}
+}
+@media(min-width:761px) and (max-height:700px){
+  #story{--figure-inset:16px}
+}
+
+/* A jump focuses its reading destination. Keep focus rings on interactive controls. */
+main[tabindex="-1"]:focus, main > section[tabindex="-1"]:focus, #steps article[tabindex="-1"]:focus, #priorities[tabindex="-1"]:focus{outline:none}

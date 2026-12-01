@@ -85,7 +85,3 @@ el('chartBtn').onclick=()=>{mode='chart';explore()};el('tableBtn').onclick=()=>{
 const mast=el('mast');
 const measureHeader=()=>document.documentElement.style.setProperty('--mast-height',mast.offsetHeight+'px');
 measureHeader();new ResizeObserver(measureHeader).observe(mast);
-
-
-const chartStage=el('stage');
-new ResizeObserver(()=>document.documentElement.style.setProperty('--chart-height',chartStage.offsetHeight+'px')).observe(chartStage);

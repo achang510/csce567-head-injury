@@ -131,7 +131,20 @@ for (const type of ['wheel','touchstart','pointerdown']) addEventListener(type,c
 addEventListener('keydown', event => {
   if (['Escape','ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) cancelTravel();
 });
-addEventListener('popstate', () => { if (location.hash) travelTo(location.hash.slice(1),false); else cancelTravel(); });
+// History restores the reading position. Reconcile the active scene after the
+// browser restores scroll and after the scripted figure articles have been laid out.
+function restoreReadingPosition() {
+  cancelTravel();
+  function refresh() {
+    story();
+    visibleScene();
+  }
+  refresh();
+  requestAnimationFrame(() => { refresh(); requestAnimationFrame(refresh); });
+}
+addEventListener('pagehide', cancelTravel);
+addEventListener('pageshow', restoreReadingPosition);
+addEventListener('popstate', restoreReadingPosition);
 addEventListener('resize',queueScene);
 addEventListener('scroll',queueScene,{passive:true});
 visibleScene();
