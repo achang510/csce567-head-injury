@@ -35,7 +35,7 @@ function fadePrevious(node) {
 
 function markScene(scene) {
   scenes.forEach(item => item.classList.toggle('in-view', item === scene));
-  const headerId = scene.id === 'atlas' ? 'intro' : scene.id;
+  const headerId = scene.id;
   for (const link of motionMast.querySelectorAll('header nav a')) {
     if (link.hash === '#' + headerId) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');

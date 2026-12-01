@@ -21,7 +21,7 @@ if(at('tiles')){
    const count = document.createElement('strong');
    count.textContent = whole(row.estimate);
    caption.append(count, ' estimated visits · ' + row.product_label, document.createElement('br'),
-     '95% CI ' + whole(row.ci_lower) + '–' + whole(row.ci_upper));
+     '95% CI ' + whole(row.ci_lower) + '-' + whole(row.ci_upper));
    detail.append(caption);
  }
  function choose(key) {
@@ -33,9 +33,9 @@ if(at('tiles')){
 }
 if(at('dotMap')){
  const chapters=[
- ['How many visits fit in this circle?','In 2024, U.S. emergency departments saw an estimated 2.90 million product-associated head-injury visits. Each dot represents about 1,000 estimated visits.','95% CI 2.46–3.35 million visits','All product contexts','One dot ≈ 1,000 estimated visits'],
- ['Pull one context out of the circle.','About 944,000 visits involved floors, stairs or ramps. Watch that subset move to the left. It had the largest estimate among twelve named contexts. The broader Other category was larger.','95% CI 751,000–1,136,000 visits','Floors, stairs and ramps','Left · associated visits\nRight · remaining visits'],
- ['What happened after the visit?','Now change the denominator. Among floor-, stair- and ramp-associated visits with a known disposition, 20.3% ended in admission or transfer. Observation is separate.','95% CI 17.3%–23.6% · whole-visit outcome','Known dispositions','● Solid · admitted or transferred\n○ Hollow · other known dispositions\nEach dot ≈ 1 percentage point (rounded).']];
+ ['How many visits fit in this circle?','In 2024, U.S. emergency departments saw an estimated 2.90 million product-associated head-injury visits. Each dot represents about 1,000 estimated visits.','95% CI 2.46-3.35 million visits','All product contexts','One dot ≈ 1,000 estimated visits'],
+ ['Pull one context out of the circle.','About 944,000 visits involved floors, stairs or ramps. Watch that subset move to the left. It had the largest estimate among twelve named contexts. The broader Other category was larger.','95% CI 751,000-1,136,000 visits','Floors, stairs and ramps','Left · associated visits\nRight · remaining visits'],
+ ['What happened after the visit?','Now change the denominator. Among floor-, stair- and ramp-associated visits with a known disposition, 20.3% ended in admission or transfer. Observation is separate.','95% CI 17.3%-23.6% · whole-visit outcome','Known dispositions','● Solid · admitted or transferred\n○ Hollow · other known dispositions\nEach dot ≈ 1 percentage point (rounded).']];
  const svg=at('dotMap'),ns='http://www.w3.org/2000/svg',total=Math.round(allVisits.estimate/1000),subset=Math.round(floors.estimate/1000);
  let step=0,nodes=[],frame=0;
  function disk(i,n,cx,cy,R){const a=i*2.39996323,r=R*Math.sqrt((i+.5)/n);return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
@@ -56,7 +56,7 @@ if(at('dotMap')){
  function paint(t){const f=instant||matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(t-start)/900),k=f*f*(3-2*f);
  for(const [n,x,y,a,b] of moves){n.x=x+(a-x)*k;n.y=y+(b-y)*k;n.dot.setAttribute('cx',n.x);n.dot.setAttribute('cy',n.y)}
  if(f<1)frame=requestAnimationFrame(paint)}paint(start);
- const [title,body,ci,label,key]=chapters[s];at('chapterTitle').textContent=title;at('chapterBody').textContent=body;at('chapterCI').textContent=ci;at('dotTitle').textContent=label;at('dotKey').textContent=key;at('folio').textContent='Chapter 0'+(s+1)+' / 03';svg.setAttribute('aria-label',label+'. '+key+'. '+body);at('back').disabled=s===0;at('forward').textContent=s===2?'Annual chart ↓':'Next chapter →';step=s
+ const [title,body,ci,label,key]=chapters[s];at('chapterTitle').textContent=title;at('chapterBody').textContent=body;at('chapterCI').textContent=ci;at('dotTitle').textContent=label;at('dotKey').textContent=key;at('folio').textContent='0'+(s+1)+' / 03';svg.setAttribute('aria-label',label+'. '+key+'. '+body);at('back').disabled=s===0;at('forward').textContent=s===2?'Annual chart ↓':'Next →';step=s
  }
  at('back').onclick=()=>draw(Math.max(0,step-1));at('forward').onclick=()=>step<2?draw(step+1):travelTo('step0');
  // Starting the introduction again is an explicit restart. Scrolling back preserves the chapter.

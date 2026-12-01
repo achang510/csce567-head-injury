@@ -11,7 +11,7 @@ const overall=data.filter(r=>r.family==='overall').sort((a,b)=>a.Year-b.Year);
 const measures={estimate:['Estimated visits','ci_lower','ci_upper'],visit_rate:['Visits per 100,000','visit_rate_lower','visit_rate_upper'],admit_share:['Admission or transfer (%)','admit_share_ci_lower','admit_share_ci_upper'],mortality_rate:['TBI deaths per 100,000','mortality_lower','mortality_upper']};
 function fmt(v,k){if(v===''||v==null)return 'Withheld for reliability';return (Number(v)*(k==='admit_share'?100:1)).toLocaleString('en-US',{maximumFractionDigits:['mortality_rate','admit_share'].includes(k)?1:0})}
 function table(headers,rows){return '<div class="scrollbox" tabindex="0" aria-label="Scrollable data table"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function stats(r,k){const [,lo,hi]=measures[k];return [fmt(r[k],k),r[k]===''?'—':fmt(r[lo],k)+' – '+fmt(r[hi],k)]}
+function stats(r,k){const [,lo,hi]=measures[k];return [fmt(r[k],k),r[k]===''?'-':fmt(r[lo],k)+' - '+fmt(r[hi],k)]}
 function figTable(i){
  const rows=data.filter(r=>r.Year==='2024');
  if(i===0)return table(['Year','Estimated visits','95% CI'],overall.map(r=>[r.Year,...stats(r,'estimate')]));
@@ -29,10 +29,25 @@ function figure(i){
  }
  return '<figure>'+artwork(s.image,'day')+artwork(darkImage,'night')+
    '<figcaption><a class="day" href="'+s.image+'">Full size</a><a class="night" href="'+darkImage+'">Full size</a><a href="'+pdf+'">Figure PDF</a></figcaption></figure>'+
-   '<details><summary>Figure data table</summary>'+figTable(i)+'</details>';
+   '<button class="table-trigger" type="button" data-figure-table="'+i+'" aria-haspopup="dialog">View data table</button>';
 }
 
 el('steps').innerHTML=steps.map((s,i)=>'<article id="step'+i+'"><p class="kicker">Figure 0'+(i+1)+' / 05 · '+s.name+'</p><h2>'+s.title+'</h2><p>'+esc(s.body)+'</p><div class="mobileFig">'+figure(i)+'</div><div class="stepLinks">'+(i?'<a href="#step'+(i-1)+'">Previous figure</a>':'')+(i<4?'<a href="#step'+(i+1)+'">Next figure</a>':'<a href="#explore">Explore the data</a>')+'</div></article>').join('');
+const tableDialog = el('figureTable');
+let tableOpener;
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-figure-table]');
+  if (!button) return;
+  const index = Number(button.dataset.figureTable);
+  tableOpener = button;
+  el('tableHeading').textContent = 'Figure ' + (index + 1) + ' - ' + steps[index].name;
+  el('tableContents').innerHTML = figTable(index);
+  tableDialog.showModal();
+});
+el('closeTable').addEventListener('click', () => tableDialog.close());
+tableDialog.addEventListener('close', () => {
+  if (tableOpener && tableOpener.isConnected) tableOpener.focus({preventScroll:true});
+});
 let active=-1;const articles=[...document.querySelectorAll('article')];
 function story(){const i=articles.reduce((k,a,j)=>a.getBoundingClientRect().top<=innerHeight*.45?j:k,0);
  const inside=el('story').getBoundingClientRect();
