@@ -33,30 +33,86 @@ if(at('tiles')){
 }
 if(at('dotMap')){
  const chapters=[
- ['How many visits fit in this circle?','In 2024, U.S. emergency departments saw an estimated 2.90 million product-associated head-injury visits. Each dot represents about 1,000 estimated visits.','95% CI 2.46-3.35 million visits','All product contexts','One dot ≈ 1,000 estimated visits'],
- ['Pull one context out of the circle.','About 944,000 visits involved floors, stairs or ramps. Watch that subset move to the left. It had the largest estimate among twelve named contexts. The broader Other category was larger.','95% CI 751,000-1,136,000 visits','Floors, stairs and ramps','Left · associated visits\nRight · remaining visits'],
- ['What happened after the visit?','Now change the denominator. Among floor-, stair- and ramp-associated visits with a known disposition, 20.3% ended in admission or transfer. Observation is separate.','95% CI 17.3%-23.6% · whole-visit outcome','Known dispositions','● Solid · admitted or transferred\n○ Hollow · other known dispositions\nEach dot ≈ 1 percentage point (rounded).']];
+ ['How many visits fit in this circle?','In 2024, U.S. emergency departments saw an estimated 2.90 million product-associated head-injury visits.','95% CI 2.46-3.35 million visits','All product contexts','One dot ≈ 1,000 estimated visits'],
+ ['Pull one context out of the circle.','The dots on the right represent an estimated 944,000 visits involving floors, stairs or ramps. This was the largest estimate among the twelve named product contexts.','95% CI 751,000-1,136,000 visits','Floors, stairs and ramps','Left · remaining visits\nRight · floors, stairs or ramps'],
+ ['What happened after the visit?','Of the visits in this group with a recorded care outcome, 20.3% ended in admission or transfer. Observation is counted separately.','95% CI 17.3%-23.6% · whole-visit outcome','Floors, stairs and ramps','● Solid · admitted or transferred\n○ Hollow · other recorded outcomes\nEach dot ≈ 1 percentage point (rounded)']];
  const svg=at('dotMap'),ns='http://www.w3.org/2000/svg',total=Math.round(allVisits.estimate/1000),subset=Math.round(floors.estimate/1000);
- let step=0,nodes=[],frame=0;
- function disk(i,n,cx,cy,R){const a=i*2.39996323,r=R*Math.sqrt((i+.5)/n);return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
- function draw(s,instant=false){
- const changing=nodes.length>0 && s!==step;
- if(changing && !instant){for(const id of ['chapterTitle','chapterBody','chapterCI','folio','dotTitle','dotKey']) fadePrevious(at(id));
- if(step===2 || s===2)fadePrevious(svg);}
- cancelAnimationFrame(frame);const count=s===2?100:total;
- if(count!==nodes.length){svg.replaceChildren();nodes=Array.from({length:count},()=>{const dot=document.createElementNS(ns,'circle');svg.append(dot);return {dot,x:null,y:null}});instant=true}
- const moves=nodes.map((node,i)=>{
- const pos=s===0?disk(i,total,360,253,225):s===1?(i<subset?disk(i,subset,149,255,123):disk(i-subset,total-subset,485,255,180)):[172+(i%10)*41,72+Math.floor(i/10)*41];
- node.dot.setAttribute('r',s===2?12:2.7);node.dot.setAttribute('fill',s===0?'var(--accent)':(i<(s===2?Math.round(100*floors.admit_share):subset)?'var(--accent)':'var(--mut)'));node.dot.setAttribute('opacity',s===1&&i>=subset?.47:1);
- if(s===2 && i>=Math.round(100*floors.admit_share)){
-   node.dot.setAttribute('fill','none');node.dot.setAttribute('stroke','var(--mut)');node.dot.setAttribute('stroke-width','3');
+ const remaining = total - subset;
+ const admitted = Math.round(100 * floors.admit_share);
+ const nodes = [];
+ let step = 0, frame = 0;
+ function ease(value) {
+   const t = Math.min(1, Math.max(0, value));
+   return t * t * (3 - 2 * t);
  }
- return [node,node.x??pos[0],node.y??pos[1],...pos]});
- const start=performance.now();
- function paint(t){const f=instant||matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(t-start)/900),k=f*f*(3-2*f);
- for(const [n,x,y,a,b] of moves){n.x=x+(a-x)*k;n.y=y+(b-y)*k;n.dot.setAttribute('cx',n.x);n.dot.setAttribute('cy',n.y)}
- if(f<1)frame=requestAnimationFrame(paint)}paint(start);
- const [title,body,ci,label,key]=chapters[s];at('chapterTitle').textContent=title;at('chapterBody').textContent=body;at('chapterCI').textContent=ci;at('dotTitle').textContent=label;at('dotKey').textContent=key;at('folio').textContent='0'+(s+1)+' / 03';svg.setAttribute('aria-label',label+'. '+key+'. '+body);at('back').disabled=s===0;at('forward').textContent=s===2?'Annual chart ↓':'Next →';step=s
+ // Keep each dot's angle so the muted center drifts and the outer band separates.
+ for (let i = 0; i < total; i++) {
+   const associated = i >= remaining;
+   const angle = i * 2.39996323, dx = Math.cos(angle), dy = Math.sin(angle);
+   const r = 225 * Math.sqrt((i + .5) / total);
+   const splitR = associated ? 123 * Math.sqrt((i-remaining+.5)/subset) : 180 * Math.sqrt((i+.5)/remaining);
+   const start = [360 + dx*r, 253 + dy*r];
+   const split = [(associated ? 571 : 235) + dx*splitR, 255 + dy*splitR];
+   const dot = document.createElementNS(ns, 'circle');
+   svg.append(dot);
+   nodes.push({dot, associated, dx, dy, start, split, gridIndex:-1, x:start[0], y:start[1], radius:2.7, opacity:1});
+ }
+ // Distribute the percentage grid's 100 visual anchors across the associated disk.
+ const anchors = Array.from({length:100}, (_, i) => nodes[remaining + Math.floor((i+.5)*subset/100)]);
+ anchors.sort((a,b) => a.split[1] - b.split[1]);
+ for (let row = 0; row < 10; row++) {
+   const rowNodes = anchors.slice(row*10, row*10+10).sort((a,b) => a.split[0] - b.split[0]);
+   rowNodes.forEach((node,col) => {
+     node.gridIndex = row*10 + col;
+     node.grid = [172 + col*41, 72 + row*41];
+   });
+ }
+ function draw(s, instant=false) {
+   const previous = step;
+   if (s !== previous && !instant) {
+     for (const id of ['chapterTitle','chapterBody','chapterCI','folio','dotKey']) fadePrevious(at(id));
+     if (chapters[previous][3] !== chapters[s][3]) fadePrevious(at('dotTitle'));
+   }
+   cancelAnimationFrame(frame);
+   const moves = nodes.map(n => {
+     const inGrid = s === 2 && n.gridIndex >= 0;
+     const hollow = inGrid && n.gridIndex >= admitted;
+     const hidden = s === 2 && !inGrid;
+     if (!n.dot.isConnected && !hidden) svg.append(n.dot);
+     const dest = s === 0 ? n.start : inGrid ? n.grid : hidden ? [n.x,n.y] : n.split;
+     const muted = s !== 0 && !n.associated;
+     n.dot.setAttribute('fill', hollow ? 'none' : muted ? 'var(--mut)' : 'var(--accent)');
+     if (hollow) {
+       n.dot.setAttribute('stroke', 'var(--mut)');
+       n.dot.setAttribute('stroke-width', '3');
+     } else n.dot.removeAttribute('stroke');
+     return {n, x:n.x, y:n.y, radius:n.radius, opacity:n.opacity, dest,
+       endRadius:inGrid ? 12 : 2.7, endOpacity:hidden ? 0 : muted ? .47 : 1, hidden};
+   });
+   const startTime = performance.now();
+   function paint(time) {
+     const t = instant || motionPreference.matches ? 1 : Math.min(1,(time-startTime)/900);
+     // Clear the unrelated cluster before the selected group forms the percentage grid.
+     const formingGrid = previous === 1 && s === 2;
+     const k = formingGrid ? ease((t-.22)/.78) : ease(t);
+     const ringLift = previous === 0 && s === 1 && t < .72 ? 33*Math.sin(Math.PI*t/.72) : 0;
+     for (const m of moves) {
+       const n = m.n, lift = n.associated ? ringLift : 0;
+       n.x = m.x + (m.dest[0]-m.x)*k + n.dx*lift;
+       n.y = m.y + (m.dest[1]-m.y)*k + n.dy*lift;
+       n.radius = m.radius + (m.endRadius-m.radius)*k;
+       const fade = m.hidden && formingGrid && !n.associated ? ease(t/.22) : m.hidden ? ease(t/.55) : k;
+       n.opacity = m.opacity + (m.endOpacity-m.opacity)*fade;
+       n.dot.setAttribute('cx',n.x);
+       n.dot.setAttribute('cy',n.y);
+       n.dot.setAttribute('r',n.radius);
+       n.dot.setAttribute('opacity',n.opacity);
+       if (t === 1 && m.hidden) n.dot.remove();
+     }
+     if (t < 1) frame = requestAnimationFrame(paint);
+   }
+   paint(startTime);
+ const [title,body,ci,label,key]=chapters[s];at('chapterTitle').textContent=title;at('chapterBody').textContent=body;at('chapterCI').textContent=ci;if (at('dotTitle').textContent !== label) at('dotTitle').textContent=label;at('dotKey').textContent=key;at('folio').textContent='0'+(s+1)+' / 03';svg.setAttribute('aria-label',label+'. '+key+'. '+body);at('back').disabled=s===0;at('forward').textContent=s===2?'Annual chart ↓':'Next →';step=s
  }
  at('back').onclick=()=>draw(Math.max(0,step-1));at('forward').onclick=()=>step<2?draw(step+1):travelTo('step0');
  // Starting the introduction again is an explicit restart. Scrolling back preserves the chapter.

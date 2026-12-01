@@ -71,3 +71,9 @@ html:has(#figureTable[open]){overflow:hidden}
 #tableContents .scrollbox{width:100%;overflow:auto;overscroll-behavior:contain;padding:0 .8rem .5rem}
 #tableContents th{position:sticky;top:0;background:var(--panel);z-index:1}
 #tableContents .scrollbox:focus-visible{outline-offset:-3px}
+
+/* Center the complete reading column and keep the visit narrative beside its dots. */
+.methods-column{max-inline-size:72ch;margin-inline:auto}
+@media(min-width:761px){
+  #atlas{grid-template-columns:minmax(0,29rem) minmax(0,32rem);justify-content:center;column-gap:clamp(2rem,4vw,4rem)}
+}
