@@ -32,7 +32,7 @@ function figure(i){
    '<button class="table-trigger" type="button" data-figure-table="'+i+'" aria-haspopup="dialog">View data table</button>';
 }
 
-el('steps').innerHTML=steps.map((s,i)=>'<article id="step'+i+'"><p class="kicker">Figure 0'+(i+1)+' / 05 · '+s.name+'</p><h2>'+s.title+'</h2><p>'+esc(s.body)+'</p><div class="mobileFig">'+figure(i)+'</div><div class="stepLinks">'+(i?'<a href="#step'+(i-1)+'">Previous figure</a>':'')+(i<4?'<a href="#step'+(i+1)+'">Next figure</a>':'<a href="#explore">Explore the data</a>')+'</div></article>').join('');
+el('steps').innerHTML=steps.map((s,i)=>'<article id="step'+i+'"><p class="kicker">Figure 0'+(i+1)+' / 05 · '+s.name+'</p><h2>'+s.title+'</h2><p>'+esc(s.body)+'</p><div class="mobileFig">'+figure(i)+'</div><div class="stepLinks">'+(i?'<a href="#step'+(i-1)+'">Previous figure</a>':'')+(i<4?'<a href="#step'+(i+1)+'">Next figure</a>':'<a href="#priorities">Conclusion and next steps</a><a href="#explore">Explore the data</a>')+'</div></article>').join('');
 const tableDialog = el('figureTable');
 let tableOpener;
 document.addEventListener('click', event => {

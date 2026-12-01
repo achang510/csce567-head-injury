@@ -77,3 +77,10 @@ html:has(#figureTable[open]){overflow:hidden}
 @media(min-width:761px){
   #atlas{grid-template-columns:minmax(0,29rem) minmax(0,32rem);justify-content:center;column-gap:clamp(2rem,4vw,4rem)}
 }
+
+.splash .summary-heading{font-size:1.1rem;margin:1.1rem 0 .4rem;color:inherit}
+.coverCopy .summary-heading+p{margin-top:0}
+#priorities ol{padding-inline-start:1.5rem}
+#priorities li+li{margin-top:.65rem}
+#priorities p+h3{margin-top:1.3rem}
+@media(min-width:761px){.splash .coverCopy h1{font-size:clamp(44px,4.6vw,74px);margin-block:20px}.splash .coverCopy .summary-heading~p{font-size:clamp(17px,1.3vw,20px);line-height:1.45}}
