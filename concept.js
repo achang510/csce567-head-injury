@@ -67,6 +67,18 @@ if(at('dotMap')){
      node.grid = [172 + col*41, 72 + row*41];
    });
  }
+ // Use the vector artwork at rest and a single high-DPI drawing surface in motion.
+ const canvas = at('dotMotion');
+ const ctx = canvas.getContext('2d');
+ function prepareCanvas() {
+   const rect = svg.getBoundingClientRect();
+   const width = Math.max(1, Math.round(rect.width * devicePixelRatio));
+   const height = Math.max(1, Math.round(rect.height * devicePixelRatio));
+   if (canvas.width !== width) canvas.width = width;
+   if (canvas.height !== height) canvas.height = height;
+   ctx.setTransform(width / 720, 0, 0, height / 510, 0, 0);
+   ctx.clearRect(0, 0, 720, 510);
+ }
  function draw(s, instant=false) {
    const previous = step;
    if (s !== previous && !instant) {
@@ -78,38 +90,88 @@ if(at('dotMap')){
      const inGrid = s === 2 && n.gridIndex >= 0;
      const hollow = inGrid && n.gridIndex >= admitted;
      const hidden = s === 2 && !inGrid;
-     if (!n.dot.isConnected && !hidden) svg.append(n.dot);
+
      const dest = s === 0 ? n.start : inGrid ? n.grid : hidden ? [n.x,n.y] : n.split;
      const muted = s !== 0 && !n.associated;
-     n.dot.setAttribute('fill', hollow ? 'none' : muted ? 'var(--mut)' : 'var(--accent)');
-     if (hollow) {
-       n.dot.setAttribute('stroke', 'var(--mut)');
-       n.dot.setAttribute('stroke-width', '3');
-     } else n.dot.removeAttribute('stroke');
-     return {n, x:n.x, y:n.y, radius:n.radius, opacity:n.opacity, dest,
+     return {n, hollow, muted, x:n.x, y:n.y, radius:n.radius, opacity:n.opacity, dest,
        endRadius:inGrid ? 12 : 2.7, endOpacity:hidden ? 0 : muted ? .47 : 1, hidden};
    });
-   const startTime = performance.now();
-   function paint(time) {
-     const t = instant || motionPreference.matches ? 1 : Math.min(1,(time-startTime)/900);
-     // Clear the unrelated cluster before the selected group forms the percentage grid.
-     const formingGrid = previous === 1 && s === 2;
-     const k = formingGrid ? ease((t-.22)/.78) : ease(t);
-     const ringLift = previous === 0 && s === 1 && t < .72 ? 33*Math.sin(Math.PI*t/.72) : 0;
+   // Dots in each batch share the same fade, including when a transition is reversed.
+   const batches = new Map();
+   for (const move of moves) {
+     const key = [move.muted, move.hidden, move.hollow, move.opacity, move.endOpacity].join('/');
+     if (!batches.has(key)) batches.set(key, []);
+     batches.get(key).push(move);
+   }
+   function settle() {
+     const added = document.createDocumentFragment();
      for (const m of moves) {
-       const n = m.n, lift = n.associated ? ringLift : 0;
-       n.x = m.x + (m.dest[0]-m.x)*k + n.dx*lift;
-       n.y = m.y + (m.dest[1]-m.y)*k + n.dy*lift;
-       n.radius = m.radius + (m.endRadius-m.radius)*k;
-       const fade = m.hidden && formingGrid && !n.associated ? ease(t/.22) : m.hidden ? ease(t/.55) : k;
-       n.opacity = m.opacity + (m.endOpacity-m.opacity)*fade;
-       n.dot.setAttribute('cx',n.x);
-       n.dot.setAttribute('cy',n.y);
-       n.dot.setAttribute('r',n.radius);
-       n.dot.setAttribute('opacity',n.opacity);
-       if (t === 1 && m.hidden) n.dot.remove();
+       const n = m.n;
+       [n.x, n.y] = m.dest;
+       n.radius = m.endRadius;
+       n.opacity = m.endOpacity;
+       if (m.hidden) {
+         n.dot.remove();
+         continue;
+       }
+       const dot = n.dot;
+       dot.setAttribute('cx', n.x);
+       dot.setAttribute('cy', n.y);
+       dot.setAttribute('r', n.radius);
+       dot.setAttribute('opacity', n.opacity);
+       dot.setAttribute('fill', m.hollow ? 'none' : m.muted ? 'var(--mut)' : 'var(--accent)');
+       if (m.hollow) {
+         dot.setAttribute('stroke', 'var(--mut)');
+         dot.setAttribute('stroke-width', '3');
+       } else dot.removeAttribute('stroke');
+       if (!dot.isConnected) added.append(dot);
      }
-     if (t < 1) frame = requestAnimationFrame(paint);
+     svg.append(added);
+     canvas.hidden = true;
+   }
+   const startTime = performance.now();
+   const formingGrid = previous === 1 && s === 2;
+   function paint(time) {
+     const t = Math.min(1, Math.max(0, (time - startTime) / 900));
+     if (instant || motionPreference.matches || !ctx || t === 1) {
+       settle();
+       return;
+     }
+     const k = formingGrid ? ease((t - .22) / .78) : ease(t);
+     const ringLift = previous === 0 && s === 1 && t < .72 ? 33 * Math.sin(Math.PI * t / .72) : 0;
+     canvas.hidden = false;
+     prepareCanvas();
+     const palette = getComputedStyle(svg);
+     const accent = palette.getPropertyValue('--accent');
+     const muted = palette.getPropertyValue('--mut');
+     for (const batch of batches.values()) {
+       const first = batch[0];
+       const fade = first.hidden ? ease(t / (formingGrid && first.muted ? .22 : .55)) : k;
+       const opacity = first.opacity + (first.endOpacity - first.opacity) * fade;
+       ctx.globalAlpha = opacity;
+       ctx.beginPath();
+       for (const m of batch) {
+         const n = m.n;
+         n.opacity = opacity;
+         const lift = n.associated ? ringLift : 0;
+         n.x = m.x + (m.dest[0] - m.x) * k + n.dx * lift;
+         n.y = m.y + (m.dest[1] - m.y) * k + n.dy * lift;
+         n.radius = m.radius + (m.endRadius - m.radius) * k;
+         if (opacity > 0) {
+           ctx.moveTo(n.x + n.radius, n.y);
+           ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+         }
+       }
+       if (first.hollow) {
+         ctx.strokeStyle = muted;
+         ctx.lineWidth = 3;
+         ctx.stroke();
+       } else {
+         ctx.fillStyle = first.muted ? muted : accent;
+         ctx.fill();
+       }
+     }
+     frame = requestAnimationFrame(paint);
    }
    paint(startTime);
  const [title,body,ci,label,key]=chapters[s];at('chapterTitle').textContent=title;at('chapterBody').textContent=body;at('chapterCI').textContent=ci;if (at('dotTitle').textContent !== label) at('dotTitle').textContent=label;at('dotKey').textContent=key;at('folio').textContent='0'+(s+1)+' / 03';svg.setAttribute('aria-label',label+'. '+key+'. '+body);at('back').disabled=s===0;at('forward').textContent=s===2?'Annual chart ↓':'Next →';step=s
