@@ -32,7 +32,7 @@ function figure(i){
    '<button class="table-trigger" type="button" data-figure-table="'+i+'" aria-haspopup="dialog">View data table</button>';
 }
 
-el('steps').innerHTML=steps.map((s,i)=>'<article id="step'+i+'"><p class="kicker">Figure 0'+(i+1)+' / 05 · '+s.name+'</p><h2>'+s.title+'</h2><p>'+esc(s.body)+'</p><div class="mobileFig">'+figure(i)+'</div><div class="stepLinks">'+(i?'<a href="#step'+(i-1)+'">Previous figure</a>':'')+(i<4?'<a href="#step'+(i+1)+'">Next figure</a>':'<a href="#priorities">Conclusion and next steps</a><a href="#explore">Explore the data</a>')+'</div></article>').join('');
+el('steps').innerHTML=steps.map((s,i)=>'<article id="step'+i+'"><p class="kicker">Figure 0'+(i+1)+' / 05 · '+s.name+'</p><h2>'+s.title+'</h2><p>'+esc(s.body)+'</p><div class="mobileFig">'+figure(i)+'</div><div class="stepLinks">'+(i>0?'<a href="#step'+(i-1)+'">Previous figure</a>':'')+(i<4?'<a href="#step'+(i+1)+'">Next figure</a>':'<a href="#explore">Explore the data</a>')+'</div></article>').join('');
 const tableDialog = el('figureTable');
 let tableOpener;
 document.addEventListener('click', event => {
@@ -73,10 +73,41 @@ function explore(){
  el('explNote').textContent=measures[k][0]+' by age group. '+(isMort?'Independent mortality series with published intervals. Product selection is unavailable.':k==='admit_share'?'Among known dispositions. Intervals show survey uncertainty (95% CI).':'Intervals show survey uncertainty (95% CI).');
  const entries=rows.map(r=>[r.age_group,...stats(r,k)]);el('chartBtn').setAttribute('aria-pressed',mode==='chart');el('tableBtn').setAttribute('aria-pressed',mode==='table');
  el('readout').textContent='';
- if(mode==='table'){el('result').innerHTML=table(['Age',measures[k][0],isMort?'Published interval':'95% CI'],entries);return}
- const max=Math.max(1e-10,...rows.map(r=>Number(r[k])));el('result').replaceChildren(...rows.map((r,i)=>{
- const btn=document.createElement('button');btn.className='resultRow';const info=r.age_group+' years · '+measures[k][0]+': '+entries[i][1]+(r[k]!==''?' ('+(isMort?'published interval ':'95% CI ')+entries[i][2]+')':'');
- btn.title=info;btn.setAttribute('aria-label',info);btn.innerHTML='<span>'+esc(r.age_group)+'</span><span class="bar" style="width:'+100*Number(r[k])/max+'%"></span><span class="resultVal">'+esc(entries[i][1])+'</span>';
+ const values = rows.map(row => {
+   const value = row[k];
+   return value === '' || value == null ? NaN : Number(value);
+ });
+ const published = values.filter(Number.isFinite);
+ const maximum = Math.max(...published);
+ const highest = values.map(value => published.length > 1 && value === maximum);
+ const peakLabel = highest.filter(Boolean).length > 1 ? 'Joint highest' : 'Highest';
+ if (mode === 'table') {
+   const result = el('result');
+   result.innerHTML = table(['Age', measures[k][0], isMort ? 'Published interval' : '95% CI'], entries);
+   result.querySelectorAll('tbody tr').forEach((row, index) => {
+     if (highest[index]) {
+       row.classList.add('highest');
+       row.cells[0].append(' ', peakMarker());
+     }
+   });
+   return;
+ }
+ function peakMarker() {
+   const label = document.createElement('small');
+   label.className = 'peakLabel';
+   label.textContent = peakLabel;
+   return label;
+ }
+ el('result').replaceChildren(...rows.map((r,i)=>{
+ const btn=document.createElement('button');
+ btn.className='resultRow';
+ const info=r.age_group+' years · '+measures[k][0]+': '+entries[i][1]+(r[k]!==''?' ('+(isMort?'published interval ':'95% CI ')+entries[i][2]+')':'')+(highest[i]?' · '+peakLabel+' displayed estimate':'');
+ const width = Number.isFinite(values[i]) && maximum > 0 ? 100 * values[i] / maximum : 0;
+ btn.title=info;btn.setAttribute('aria-label',info);btn.innerHTML='<span>'+esc(r.age_group)+'</span><span class="bar" style="width:'+width+'%"></span><span class="resultVal">'+esc(entries[i][1])+'</span>';
+ if (highest[i]) {
+   btn.classList.add('highest');
+   btn.firstElementChild.append(peakMarker());
+ }
  const show=()=>el('readout').textContent=info;btn.onmouseenter=btn.onfocus=btn.onclick=show;return btn}));
 }
 for(const id of ['year','age','product','measure'])el(id).onchange=explore;

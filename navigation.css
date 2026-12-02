@@ -4,7 +4,7 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--mast-height,110px) + 1
 .figureNav a{padding:8px 3px;border-bottom:3px solid transparent}
 .figureNav a[aria-current]{border-bottom-color:var(--accent);color:var(--accent)}
 .narrow{display:none}#stage{top:calc(var(--mast-height,110px) + 12px)}
-#story article{scroll-margin-top:0}#chapterTitle{font:500 clamp(45px,5.4vw,94px)/.98 Georgia,serif;letter-spacing:-.058em;margin:12px 0 22px}
+#story article{scroll-margin-top:0}#chapterTitle{font:400 clamp(45px,5.4vw,94px)/1.07 Georgia,serif;letter-spacing:-.02em;margin:12px 0 22px}
 @media(max-width:760px){#mast .figureNav{flex-wrap:nowrap;justify-content:space-between}.narrow{display:inline}.wide{display:none}.figureNav a{font-size:12px;padding:8px 1px}#chapterTitle{font-size:45px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html{scroll-behavior:auto}
@@ -76,7 +76,7 @@ html:has(#figureTable[open]){overflow:hidden}
   #atlas{grid-template-columns:minmax(0,29rem) minmax(0,32rem);justify-content:center;column-gap:clamp(2rem,4vw,4rem)}
 }
 
-.splash .summary-heading{font-size:1.1rem;margin:1.1rem 0 .4rem;color:inherit}
+.splash .summary-heading{font-size:1.1rem;line-height:1.25;letter-spacing:normal;margin:1.1rem 0 .4rem;color:inherit}
 .coverCopy .summary-heading+p{margin-top:0}
 #priorities ol{padding-inline-start:1.5rem}
 #priorities li+li{margin-top:.65rem}
