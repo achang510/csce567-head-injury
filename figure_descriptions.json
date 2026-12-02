@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Annual burden",
+    "title": "Millions of visits each year",
+    "body": "The estimated U.S. burden exceeded two million product-associated head-injury emergency visits in each year studied. Estimates were 2.53 million in 2022, 2.49 million in 2023 and 2.90 million in 2024. That recurring workload is reason to review these visits. The intervals show sampling uncertainty, and we did not test for a change over time.",
+    "alt": "Annual interval plot with three labeled estimates and 95% interval endpoints. The annual comparisons are descriptive.",
+    "image": "assets/01_annual_burden.png"
+  },
+  {
+    "name": "Age and product",
+    "title": "Start with older adults. Review young children separately.",
+    "body": "In 2024, the estimated rate for visits involving floors, stairs or ramps was 2,078 per 100,000 residents ages 85 and older and 1,019 per 100,000 at ages 0-4. Across all products, the 85+ group had the highest point estimate (4,556 per 100,000). Young children also had a high rate (2,424). Separate reviews let the team ask where these injuries occurred at each age. A dash marks a withheld estimate. Product contexts overlap.",
+    "alt": "Twelve selected contexts by ten age groups; grey marked cells indicate unavailable estimates.",
+    "image": "assets/02_age_product_heatmap.png"
+  },
+  {
+    "name": "Admission or transfer",
+    "title": "About one in five ended in admission or transfer",
+    "body": "Floors, stairs and ramps had the largest estimated visit count among the twelve named contexts in 2024 (944,000). The broader Other category was larger. Of visits in this named group with a recorded outcome, 20.3% ended in admission or transfer. A local review should capture both the circumstances and the care the patient received. The outcome covers the whole visit. Observation is separate. Eleven contexts met both reliability checks, and the trampoline percentage was withheld.",
+    "alt": "Eleven product rows pair estimated visits with admission or transfer percentages. Floors, stairs and ramps lead the named contexts in estimated visits. Whiskers show uncertainty for each measure.",
+    "image": "assets/03_burden_and_care.png"
+  },
+  {
+    "name": "Recorded diagnoses",
+    "title": "A concussion-only review would miss much of the workload",
+    "body": "Concussion was the first-listed head diagnosis in about 273,000 visits in 2024. Laceration accounted for about 320,000 and the broader internal head injury category for 1.79 million. Include the full set of recorded head injuries when selecting cases. CPSC also uses the internal head injury code when the specific diagnosis is unknown. The codes alone cannot confirm brain damage, rank severity or capture every concussion recorded elsewhere in a visit.",
+    "alt": "Seven horizontal bars for mutually exclusive first-listed head-diagnosis groups; internal head injury has the longest bar. The category is not automatically equivalent to confirmed TBI.",
+    "image": "assets/04_diagnosis_bars.png"
+  },
+  {
+    "name": "Mortality context",
+    "title": "Both age profiles peak at 85 and older",
+    "body": "In 2024, adults 85 and older had the highest point estimate in each series. The rates were 4,556 head-injury ED visits per 100,000 residents and, separately, 156.0 TBI deaths per 100,000 (published interval 153.0-159.1). That agreement gives the team another reason to examine this age group. Each panel has its own scale. Differences in coverage, case definitions and population vintages prevent us from estimating how many ED patients later died.",
+    "alt": "Two line profiles by age group on separate vertical scales, with source-specific whiskers. Both peak at 85+. Ages 0-4 also have a high ED visit-rate estimate but a much lower published mortality rate. The panels represent different populations of events, not linked patients.",
+    "image": "assets/05_age_and_mortality_context.png"
+  }
+]

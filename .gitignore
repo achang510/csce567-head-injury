@@ -1,0 +1,6 @@
+/build/
+data/neiss*_analysis.csv
+*.xlsx
+*.docx
+*.zip
+__pycache__/

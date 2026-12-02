@@ -1,0 +1,234 @@
+{
+  "analysis_years": [
+    2022,
+    2023,
+    2024
+  ],
+  "age_bands": [
+    [
+      "0-4",
+      0,
+      5
+    ],
+    [
+      "5-11",
+      5,
+      12
+    ],
+    [
+      "12-17",
+      12,
+      18
+    ],
+    [
+      "18-24",
+      18,
+      25
+    ],
+    [
+      "25-44",
+      25,
+      45
+    ],
+    [
+      "45-54",
+      45,
+      55
+    ],
+    [
+      "55-64",
+      55,
+      65
+    ],
+    [
+      "65-74",
+      65,
+      75
+    ],
+    [
+      "75-84",
+      75,
+      85
+    ],
+    [
+      "85+",
+      85,
+      116
+    ]
+  ],
+  "product_groups": [
+    {
+      "id": "floors_stairs",
+      "label": "Floors, stairs & ramps",
+      "codes": [
+        1807,
+        1840,
+        1842,
+        1843
+      ]
+    },
+    {
+      "id": "beds",
+      "label": "Beds & bedrails",
+      "codes": [
+        661,
+        680,
+        4072,
+        4073,
+        4075,
+        4076,
+        4082
+      ]
+    },
+    {
+      "id": "seating",
+      "label": "Chairs & sofas",
+      "codes": [
+        679,
+        4016,
+        4017,
+        4018,
+        4019,
+        4020,
+        4023,
+        4024,
+        4052,
+        4053,
+        4074
+      ]
+    },
+    {
+      "id": "tables",
+      "label": "Tables",
+      "codes": [
+        4057
+      ]
+    },
+    {
+      "id": "cycles",
+      "label": "Bicycles & power-assisted cycles",
+      "codes": [
+        5033,
+        5040,
+        3215,
+        5045,
+        5046
+      ],
+      "note": "3215 was replaced by 5045 and 5046 in 2024. Retain their union for comparable scope; includes mopeds/power-assisted cycles, not just pedal bicycles."
+    },
+    {
+      "id": "boards_scooters",
+      "label": "Skateboards & scooters",
+      "codes": [
+        1333,
+        5022,
+        5023,
+        5024,
+        5025
+      ]
+    },
+    {
+      "id": "football",
+      "label": "Football",
+      "codes": [
+        1211
+      ]
+    },
+    {
+      "id": "basketball",
+      "label": "Basketball",
+      "codes": [
+        1205
+      ]
+    },
+    {
+      "id": "soccer",
+      "label": "Soccer",
+      "codes": [
+        1267
+      ]
+    },
+    {
+      "id": "playground",
+      "label": "Playground equipment",
+      "codes": [
+        1242,
+        1243,
+        1244,
+        3219,
+        3246,
+        3273
+      ]
+    },
+    {
+      "id": "trampolines",
+      "label": "Trampolines",
+      "codes": [
+        1233
+      ]
+    },
+    {
+      "id": "exercise",
+      "label": "Exercise & equipment",
+      "codes": [
+        3277,
+        3299
+      ]
+    }
+  ],
+  "count_reliability": {
+    "min_cases": 20,
+    "min_estimate": 1200,
+    "max_cv": 0.33
+  },
+  "ratio_reliability": {
+    "min_denominator_cases": 20,
+    "min_event_cases": 20,
+    "min_nonevent_cases": 20,
+    "max_rse": 0.33,
+    "note": "Conservative project display rules, not a CPSC rule for proportions. Also require denominator count reliability and a finite CI."
+  },
+  "benchmarks_2024": [
+    {
+      "id": "football",
+      "codes": [
+        1211
+      ],
+      "sample_n": 9699,
+      "estimate": 318243,
+      "cv": 0.08
+    },
+    {
+      "id": "basketball",
+      "codes": [
+        1205
+      ],
+      "sample_n": 10427,
+      "estimate": 385777,
+      "cv": 0.08
+    },
+    {
+      "id": "soccer",
+      "codes": [
+        1267
+      ],
+      "sample_n": 8356,
+      "estimate": 265761,
+      "cv": 0.11
+    },
+    {
+      "id": "trampolines",
+      "codes": [
+        1233
+      ],
+      "sample_n": 3910,
+      "estimate": 118179,
+      "cv": 0.1
+    }
+  ],
+  "workbook_sha256": {
+    "2022": "47f0d88dcac00469fb1f1ca3341475b8777627e7d75dd3af7e95f92cd5b9af7b",
+    "2023": "6bc7ec02bfb42f9b9ae05712682703a709d59d2d6c0b219e978944297095677d",
+    "2024": "7b7b9cf83721af30dbaf3c435d0b4bb2fc54d9e35ec8f9106c5524fa3f3747fb"
+  }
+}
